@@ -9,7 +9,7 @@ from esolat import (
 )
 
 DOMAIN = "esolattakwim"
-VERSION = "0.4.4"
+VERSION = "0.4.5"
 TIMEZONE = ZoneInfo("Asia/Kuala_Lumpur")
 
 # API endpoints sourced from official esolat package
