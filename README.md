@@ -91,6 +91,12 @@ Features:
 > Due to some limitation on the Alexa media playback, I had to make the audio permanent and could not be changed 
 > (both announcement and adhan itself). Only applicable to Alexa speaker 🔊
 
+## 🗑️ Removal
+
+1. Go to **Settings > Devices & services**, select **eSolat Takwim**, open the three-dot menu on the entry, and click **Delete**.
+2. Open **HACS** (or **Settings > Marketplace** on HA 2026.11+), find **eSolat Takwim**, and select **Remove**.
+3. Restart Home Assistant.
+
 ## 📢 Disclaimer & Data Source
 
 ### Important Notice & Reliability Disclaimer

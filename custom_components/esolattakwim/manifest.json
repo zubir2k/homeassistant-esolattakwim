@@ -12,6 +12,10 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/zubir2k/homeassistant-esolattakwim/issues",
+  "loggers": [
+    "esolat",
+    "custom_components.esolattakwim"
+  ],
   "quality_scale": "silver",
   "requirements": [
     "python-esolat>=0.1.0"
