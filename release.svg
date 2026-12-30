@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="165" height="20" role="img" aria-label="GitHub Release: v0.4.5">
-  <title>GitHub Release: v0.4.5</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="165" height="20" role="img" aria-label="GitHub Release: v0.5.0">
+  <title>GitHub Release: v0.5.0</title>
   <linearGradient id="s" x2="0" y2="100%">
     <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
     <stop offset="1" stop-opacity=".1"/>
@@ -18,7 +18,7 @@
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
     <text aria-hidden="true" x="660" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="860">GitHub Release</text>
     <text x="660" y="140" transform="scale(.1)" fill="#fff" textLength="860">GitHub Release</text>
-    <text aria-hidden="true" x="1405" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="370">v0.4.5</text>
-    <text x="1405" y="140" transform="scale(.1)" fill="#fff" textLength="370">v0.4.5</text>
+    <text aria-hidden="true" x="1405" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="370">v0.5.0</text>
+    <text x="1405" y="140" transform="scale(.1)" fill="#fff" textLength="370">v0.5.0</text>
   </g>
 </svg>
