@@ -18,6 +18,7 @@ import aiohttp
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -30,6 +31,7 @@ _LOGGER = logging.getLogger(__name__)
 STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}.cache"
 LEGACY_STORAGE_KEYS = ("esolat_prayer_times", "esolat_events")
+REPAIR_ISSUE_ID = "jakim_unreachable"
 
 UPDATE_INTERVAL = timedelta(hours=1)  # a local check; JAKIM is only called when something is due
 REFRESH_AFTER = timedelta(days=7)  # re-download the stored year / events this often
@@ -141,7 +143,17 @@ class TakwimCoordinator(DataUpdateCoordinator[dict]):
             await self._async_save()
 
         if now.date().isoformat() not in self.days:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                REPAIR_ISSUE_ID,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="jakim_unreachable",
+                translation_placeholders={"zone": self.zone.upper()},
+            )
             raise UpdateFailed(f"No prayer times stored for {now.date()} and JAKIM could not be reached")
+        ir.async_delete_issue(self.hass, DOMAIN, REPAIR_ISSUE_ID)
         return self.days
 
     def _drop_years_before(self, year: int) -> None:
@@ -249,6 +261,17 @@ class TakwimCoordinator(DataUpdateCoordinator[dict]):
                 continue
             times[prayer] = datetime(when.year, when.month, when.day, hour, minute, tzinfo=TIMEZONE)
         return dict(sorted(times.items(), key=lambda kv: kv[1]))
+
+    def dhuha_time(self, when: date) -> datetime | None:
+        """Today's Dhuha time as published by JAKIM, if present."""
+        value = self.day(when).get("dhuha")
+        if not value:
+            return None
+        try:
+            hour, minute = (int(p) for p in value.split(":")[:2])
+        except ValueError:
+            return None
+        return datetime(when.year, when.month, when.day, hour, minute, tzinfo=TIMEZONE)
 
     def current_and_next(self, now: datetime) -> tuple[str | None, str | None, datetime | None]:
         """(current prayer, next prayer, next prayer time), crossing midnight when needed."""

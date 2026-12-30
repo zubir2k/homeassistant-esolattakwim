@@ -23,7 +23,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(
         [HijriSensor(coordinator, entry.entry_id)]
-        + [PrayerTimeSensor(coordinator, entry.entry_id, prayer) for prayer in PRAYER_NAMES]
+        + [PrayerTimeSensor(coordinator, entry.entry_id, prayer) for prayer in (*PRAYER_NAMES, "dhuha")]
     )
 
 
@@ -64,7 +64,10 @@ class PrayerTimeSensor(_DailySensor):
         self.entity_id = f"sensor.esolat_takwim_{prayer}"
 
     def _at(self) -> datetime | None:
-        return self.coordinator.prayer_times(dt_util.now(TIMEZONE).date()).get(self._prayer)
+        today = dt_util.now(TIMEZONE).date()
+        if self._prayer == "dhuha":
+            return self.coordinator.dhuha_time(today)
+        return self.coordinator.prayer_times(today).get(self._prayer)
 
     @property
     def native_value(self) -> datetime | None:

@@ -1,0 +1,75 @@
+blueprint:
+  name: eSolat Takwim — Pre-Prayer Reminder
+  description: >-
+    Sends a notification a configurable number of minutes before each daily
+    prayer time using the eSolat Takwim calendar entity.
+  domain: automation
+  source_url: https://github.com/zubir2k/homeassistant-esolattakwim/blob/main/blueprints/peringatan_sebelum_solat.yaml
+  input:
+    calendar_entity:
+      name: eSolat Calendar Entity
+      default: calendar.esolat_takwim
+      selector:
+        entity:
+          filter:
+            - domain: calendar
+    offset:
+      name: Reminder Offset Before Prayer
+      description: Negative offset before prayer time (HH:MM:SS, e.g. -0:10:00 for 10 minutes before).
+      default: "-0:10:00"
+      selector:
+        select:
+          custom_value: true
+          options:
+            - label: "5 minutes before"
+              value: "-0:05:00"
+            - label: "10 minutes before"
+              value: "-0:10:00"
+            - label: "15 minutes before"
+              value: "-0:15:00"
+            - label: "30 minutes before"
+              value: "-0:30:00"
+    notify_action:
+      name: Notification Action
+      description: Notification service to call (e.g. notify.notify or notify.mobile_app_phone).
+      default: notify.notify
+      selector:
+        text: {}
+    include_imsak:
+      name: Include Imsak
+      default: false
+      selector:
+        boolean: {}
+
+mode: queued
+
+variables:
+  include_imsak: !input include_imsak
+  offset_str: !input offset
+  prayer_map:
+    Imsak: Imsak
+    Fajr: Subuh
+    Dhuhr: Zohor
+    Asr: Asar
+    Maghrib: Maghrib
+    Isha: Isyak
+
+triggers:
+  - trigger: calendar
+    entity_id: !input calendar_entity
+    event: start
+    offset: !input offset
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% set allowed = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] + (['Imsak'] if include_imsak else []) %}
+      {{ trigger.calendar_event.summary in allowed }}
+
+actions:
+  - action: !input notify_action
+    data:
+      title: "🕋 Peringatan Waktu Solat"
+      message: >-
+        Waktu {{ prayer_map.get(trigger.calendar_event.summary, trigger.calendar_event.summary) }}
+        akan masuk sebentar lagi ({{ offset_str | replace('-', '') }}).

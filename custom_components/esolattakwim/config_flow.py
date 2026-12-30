@@ -6,11 +6,28 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN, ZONES
+from .zones import ZoneIndex
 
 DEFAULT_ZONE = "sgr01"
+
+
+async def _async_detect_home_zone(hass: HomeAssistant) -> str:
+    """Detect the JAKIM zone for HA's configured home location offline (no network)."""
+    lat = getattr(hass.config, "latitude", None)
+    lon = getattr(hass.config, "longitude", None)
+    if lat is None or lon is None:
+        return DEFAULT_ZONE
+    try:
+        index = await hass.async_add_executor_job(ZoneIndex.load)
+        match = index.lookup(lat, lon)
+    except Exception:  # noqa: BLE001 - never block setup on zone detection
+        return DEFAULT_ZONE
+    if match and match.zone.lower() in ZONES:
+        return match.zone.lower()
+    return DEFAULT_ZONE
 
 
 def _schema(zone: str) -> vol.Schema:
@@ -29,7 +46,8 @@ class EsolatConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="single_instance_allowed")
         if user_input is not None:
             return self.async_create_entry(title="eSolat Takwim Malaysia", data={"zone": user_input["zone"]})
-        return self.async_show_form(step_id="user", data_schema=_schema(DEFAULT_ZONE))
+        suggested = await _async_detect_home_zone(self.hass)
+        return self.async_show_form(step_id="user", data_schema=_schema(suggested))
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle reconfiguring the zone."""

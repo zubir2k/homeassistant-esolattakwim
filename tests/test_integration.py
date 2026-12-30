@@ -19,6 +19,8 @@ async def test_setup_downloads_year_once_and_fills_entities(hass: HomeAssistant,
     assert fajr.state == "2026-10-30T21:48:00+00:00"  # 05:48 MYT on 31 Oct
     assert fajr.attributes["time_24h"] == "05:48"
     assert fajr.attributes["time_12h"] == "05:48 AM"
+    dhuha = hass.states.get("sensor.esolat_takwim_dhuha")
+    assert dhuha is not None and dhuha.attributes["time_24h"] != "Unknown"
     assert hass.states.get("sensor.esolat_takwim_isha").attributes["time_24h"] == "20:09"
     hijri = hass.states.get("sensor.esolat_takwim_hijri")
     assert hijri.state == "20 Jamadil Awwal 1448"
@@ -234,3 +236,33 @@ async def test_device_registry_stability(hass: HomeAssistant, aioclient_mock, fr
     device = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
     assert device is not None
     assert device.model == "Prayer Times Service (WLY01)"
+
+
+async def test_config_flow_auto_detects_home_zone_offline(hass: HomeAssistant) -> None:
+    """Offline polygon lookup pre-selects the user's JAKIM zone from HA home coords."""
+    from custom_components.esolattakwim.config_flow import _async_detect_home_zone
+
+    hass.config.latitude = 5.4141  # George Town, Penang
+    hass.config.longitude = 100.3288
+    assert await _async_detect_home_zone(hass) == "png01"
+
+    hass.config.latitude = 51.5074  # London -> falls back to default
+    hass.config.longitude = -0.1278
+    assert await _async_detect_home_zone(hass) == "sgr01"
+
+
+async def test_repair_issue_raised_and_cleared(hass: HomeAssistant, aioclient_mock, frozen) -> None:
+    from homeassistant.helpers import issue_registry as ir
+    from custom_components.esolattakwim.const import DOMAIN
+    from custom_components.esolattakwim.coordinator import REPAIR_ISSUE_ID
+
+    jakim = FakeJakim(aioclient_mock)
+    jakim.down = True
+    entry = await setup(hass)
+    issue_reg = ir.async_get(hass)
+    assert issue_reg.async_get_issue(DOMAIN, REPAIR_ISSUE_ID) is not None
+
+    jakim.down = False
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert issue_reg.async_get_issue(DOMAIN, REPAIR_ISSUE_ID) is None

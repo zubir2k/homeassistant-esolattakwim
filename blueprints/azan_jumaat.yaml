@@ -1,0 +1,65 @@
+blueprint:
+  name: eSolat Takwim — Azan Jumaat (Friday Override)
+  description: >-
+    Plays a dedicated Friday announcement/azan at Zohor on Fridays using eSolat
+    Takwim Malaysia.
+  domain: automation
+  source_url: https://github.com/zubir2k/homeassistant-esolattakwim/blob/main/blueprints/azan_jumaat.yaml
+  input:
+    dhuhr_sensor:
+      name: Zohor Sensor
+      description: The eSolat Takwim Dhuhr/Zohor timestamp sensor.
+      default: sensor.esolat_takwim_dhuhr
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: timestamp
+    media_player:
+      name: Media Player
+      description: Speaker to play Friday Azan / announcement on.
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    audio_url:
+      name: Audio Media Source or URL
+      description: >-
+        Local media source (e.g. media-source://media_source/local/azan/azan_alexa.mp3)
+        or HTTPS MP3 URL.
+      default: media-source://media_source/local/azan/azan_alexa.mp3
+      selector:
+        text: {}
+    volume:
+      name: Volume Level
+      default: 0.6
+      selector:
+        number:
+          min: 0.0
+          max: 1.0
+          step: 0.05
+          mode: slider
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input dhuhr_sensor
+
+conditions:
+  - condition: time
+    weekday:
+      - fri
+
+actions:
+  - action: media_player.volume_set
+    target:
+      entity_id: !input media_player
+    data:
+      volume_level: !input volume
+  - action: media_player.play_media
+    target:
+      entity_id: !input media_player
+    data:
+      media_content_id: !input audio_url
+      media_content_type: audio/mpeg

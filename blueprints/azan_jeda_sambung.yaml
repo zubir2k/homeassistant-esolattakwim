@@ -1,0 +1,102 @@
+blueprint:
+  name: eSolat Takwim — Pause Media, Play Azan & Resume
+  description: >-
+    Pauses currently playing speakers at prayer time, plays Azan on your chosen
+    speaker, waits for playback to finish, and resumes previously playing media.
+  domain: automation
+  source_url: https://github.com/zubir2k/homeassistant-esolattakwim/blob/main/blueprints/azan_jeda_sambung.yaml
+  input:
+    calendar_entity:
+      name: eSolat Calendar Entity
+      default: calendar.esolat_takwim
+      selector:
+        entity:
+          filter:
+            - domain: calendar
+    azan_player:
+      name: Azan Speaker
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    pause_players:
+      name: Speakers to Pause & Resume
+      description: Media players that should pause during Azan and resume afterward.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: media_player
+    azan_audio:
+      name: Azan Audio URL / Media Source
+      default: media-source://media_source/local/azan/azan_alexa.mp3
+      selector:
+        text: {}
+    subuh_audio:
+      name: Subuh Azan Audio URL / Media Source
+      default: media-source://media_source/local/azan/azansubuh_alexa.mp3
+      selector:
+        text: {}
+    volume:
+      name: Azan Volume
+      default: 0.6
+      selector:
+        number:
+          min: 0.0
+          max: 1.0
+          step: 0.05
+          mode: slider
+
+mode: single
+
+variables:
+  azan_player: !input azan_player
+  pause_players: !input pause_players
+  azan_audio: !input azan_audio
+  subuh_audio: !input subuh_audio
+
+triggers:
+  - trigger: calendar
+    entity_id: !input calendar_entity
+    event: start
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.calendar_event.summary in ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] }}"
+
+actions:
+  - variables:
+      were_playing: >-
+        {{ pause_players | select('is_state', 'playing') | list }}
+      selected_audio: >-
+        {{ subuh_audio if trigger.calendar_event.summary == 'Fajr' else azan_audio }}
+  - if:
+      - condition: template
+        value_template: "{{ were_playing | length > 0 }}"
+    then:
+      - action: media_player.media_pause
+        target:
+          entity_id: "{{ were_playing }}"
+  - action: media_player.volume_set
+    target:
+      entity_id: !input azan_player
+    data:
+      volume_level: !input volume
+  - action: media_player.play_media
+    target:
+      entity_id: !input azan_player
+    data:
+      media_content_id: "{{ selected_audio }}"
+      media_content_type: audio/mpeg
+  - delay:
+      seconds: 5
+  - wait_template: "{{ not is_state(azan_player, 'playing') }}"
+    timeout: "00:05:00"
+  - if:
+      - condition: template
+        value_template: "{{ were_playing | length > 0 }}"
+    then:
+      - action: media_player.media_play
+        target:
+          entity_id: "{{ were_playing }}"

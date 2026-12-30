@@ -47,6 +47,9 @@
             "syuruk": {
                 "name": "Syuruk"
             },
+            "dhuha": {
+                "name": "Dhuha"
+            },
             "dhuhr": {
                 "name": "Dhuhr"
             },
@@ -59,6 +62,12 @@
             "isha": {
                 "name": "Isha"
             }
+        }
+    },
+    "issues": {
+        "jakim_unreachable": {
+            "title": "JAKIM e-Solat unreachable",
+            "description": "eSolat Takwim has no cached prayer times for today in zone {zone} and could not reach JAKIM e-Solat. Check your internet connection or JAKIM service status. This notice clears automatically once prayer times are fetched."
         }
     }
 }

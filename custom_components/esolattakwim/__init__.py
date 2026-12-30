@@ -5,10 +5,16 @@ import logging
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
 
 from .const import DOMAIN
-from .coordinator import LEGACY_STORAGE_KEYS, TakwimConfigEntry, TakwimCoordinator, cache_store
+from .coordinator import (
+    LEGACY_STORAGE_KEYS,
+    REPAIR_ISSUE_ID,
+    TakwimConfigEntry,
+    TakwimCoordinator,
+    cache_store,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,9 +46,11 @@ async def _async_entry_updated(hass: HomeAssistant, entry: TakwimConfigEntry) ->
 
 async def async_unload_entry(hass: HomeAssistant, entry: TakwimConfigEntry) -> bool:
     """Unload; the stored timetable stays so a reload or restart needs no download."""
+    ir.async_delete_issue(hass, DOMAIN, REPAIR_ISSUE_ID)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: TakwimConfigEntry) -> None:
     """Removing the integration deletes its stored timetable."""
+    ir.async_delete_issue(hass, DOMAIN, REPAIR_ISSUE_ID)
     await cache_store(hass).async_remove()

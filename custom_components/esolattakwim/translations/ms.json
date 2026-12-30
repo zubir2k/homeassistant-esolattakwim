@@ -47,6 +47,9 @@
             "syuruk": {
                 "name": "Syuruk"
             },
+            "dhuha": {
+                "name": "Dhuha"
+            },
             "dhuhr": {
                 "name": "Zohor"
             },
@@ -59,6 +62,12 @@
             "isha": {
                 "name": "Isyak"
             }
+        }
+    },
+    "issues": {
+        "jakim_unreachable": {
+            "title": "JAKIM e-Solat tidak dapat dihubungi",
+            "description": "eSolat Takwim tidak mempunyai jadual waktu solat yang disimpan untuk hari ini bagi zon {zone} dan tidak dapat menghubungi JAKIM e-Solat. Semak sambungan internet anda atau status pelayan JAKIM. Notis ini akan hilang secara automatik apabila jadual berjaya dimuat turun."
         }
     }
 }

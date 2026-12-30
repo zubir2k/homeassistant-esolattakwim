@@ -1,11 +1,16 @@
-## Automation Blueprint 
-The automation blueprint allow you to easily configure and maintain the azan automation.
-Press below button to begin.
+## Automation Blueprints
 
-[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fzubir2k%2Fhomeassistant-esolattakwim%2Fblob%2Fmain%2Fblueprints%2Fesolat_automation.yaml)
+Choose either the **all-in-one blueprint** or import any of the lightweight modular blueprints below:
 
-> [!CAUTION]
-> Some reported that blueprint is not working. You may use the alternative below.
+| Blueprint | What it does | Import |
+| :--- | :--- | :---: |
+| [esolat_automation.yaml](esolat_automation.yaml) | All-in-one Azan, pre-prayer reminders, and TTS/MP3 playback | [![Import esolat_automation.yaml](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fzubir2k%2Fhomeassistant-esolattakwim%2Fblob%2Fmain%2Fblueprints%2Fesolat_automation.yaml) |
+| [azan_jumaat.yaml](azan_jumaat.yaml) | Dedicated Friday Azan at Zohor (`sensor.esolat_takwim_dhuhr`) | [![Import azan_jumaat.yaml](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fzubir2k%2Fhomeassistant-esolattakwim%2Fblob%2Fmain%2Fblueprints%2Fazan_jumaat.yaml) |
+| [peringatan_sebelum_solat.yaml](peringatan_sebelum_solat.yaml) | Pre-prayer notification reminder before each daily prayer | [![Import peringatan_sebelum_solat.yaml](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fzubir2k%2Fhomeassistant-esolattakwim%2Fblob%2Fmain%2Fblueprints%2Fperingatan_sebelum_solat.yaml) |
+| [azan_jeda_sambung.yaml](azan_jeda_sambung.yaml) | Pause active media players, play Azan, then resume automatically | [![Import azan_jeda_sambung.yaml](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fzubir2k%2Fhomeassistant-esolattakwim%2Fblob%2Fmain%2Fblueprints%2Fazan_jeda_sambung.yaml) |
+
+> [!TIP]
+> If you prefer pure YAML without blueprints, you can use the package template alternative below.
 
 ## Automation Alternatives
 You can also use this template automation for azan. Just follow the instruction below.

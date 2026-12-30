@@ -18,6 +18,9 @@
       "syuruk": {
         "default": "mdi:weather-sunny"
       },
+      "dhuha": {
+        "default": "mdi:weather-partly-cloudy"
+      },
       "dhuhr": {
         "default": "mdi:weather-sunny"
       },
