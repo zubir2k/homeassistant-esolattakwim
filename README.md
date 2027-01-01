@@ -110,4 +110,13 @@ This integration pulls data directly from the official **e-Solat JAKIM (Departme
 
 ## 🎖️ Credits
 - Takwim and prayer time data are provided by [e-solat](https://www.e-solat.gov.my/) JAKIM (Department of Islamic Development Malaysia)
-- Join our Community [Home Assistant Malaysia](https://www.facebook.com/groups/homeassistantmalaysia)
+
+## 📢 Join us
+
+<a href="https://home-assistant.my">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://home-assistant.my/badge/ha-malaysia-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://home-assistant.my/badge/ha-malaysia.png">
+    <img alt="Home Assistant Malaysia" src="https://home-assistant.my/badge/ha-malaysia.png" width="240">
+  </picture>
+</a>
